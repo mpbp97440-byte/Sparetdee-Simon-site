@@ -63,12 +63,11 @@
       const refonteImages={'office':'office','studio-os':'studio-os','render-nexus':'render-nexus','audio-forensics-lab':'audio-forensics','brenda':'brenda','les-jardins-des-lumelys':'lumelys','studio-ia':'studio-ia','roblox-game-factory':'roblox-factory','gousto-cuisto':'gousto-cuisto'};
       if(refonteImages[item.slug]){const preview=el('div',undefined,'proj-img proj-img-'+refonteImages[item.slug]);preview.setAttribute('role','img');preview.setAttribute('aria-label','Logo 3D '+item.name);row.append(preview);}
       else{const image=item.images.find(image=>urlSafe(image.src));if(image){const preview=el('img',undefined,item.slug.startsWith('agent-')?'':'project-preview');preview.src=new URL(image.src,base).href;preview.alt=image.alt;preview.loading='lazy';preview.decoding='async';if(item.slug.startsWith('agent-')){const frame=el('div',undefined,'agent-img');frame.append(preview);row.append(frame);}else{row.classList.add('has-screenshot');row.append(preview);}}}
-      const statusClass=item.status==='Bientôt disponible'?'project-status status-soon':(item.cta.verified?'project-status status-demo':'project-status');
-      row.append(el('div',categories[item.category]||item.category,'project-category'),content,el('span',item.status||'Informations à venir',statusClass),actions);list.append(row);
+      const displayStatus=item.cta.kind==='demo'?'Disponible en démo bêta':item.slug==='les-jardins-des-lumelys'?'Bêta publique Roblox':item.slug==='gousto-cuisto'?'Disponible en ligne':item.status==='En développement'?'Bientôt disponible':item.status;const statusClass=displayStatus==='Bientôt disponible'?'project-status status-soon':(item.cta.verified?'project-status status-demo':'project-status');
+      row.append(el('div',categories[item.category]||item.category,'project-category'),content,el('span',displayStatus||'Informations à venir',statusClass),actions);list.append(row);
     }
     $('#catalog-search')?.dispatchEvent(new Event('input'));
   }
-  function renderStore(){const list=$('[data-store-list]');if(!list)return;const items=displayed().filter(i=>['software','agent','game','module','plan'].includes(i.category));if(items.length){list.replaceChildren(...items.map(i=>publicCard(i)));} }
   const normalized=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   function renderDemos(){
     const list=$('[data-demo-list]');if(!list)return;
@@ -112,12 +111,12 @@
     $('#catalog-export').addEventListener('click',()=>{try{catalog=collectForm();save();const blob=new Blob([JSON.stringify(catalog,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='engineering.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('Catalogue exporté. Copier le fichier dans les sources puis régénérer ; rien n’a été publié.');}catch(error){message(error.message,true);}});
   }
   async function start(){
-    if(!document.querySelector('[data-project-list],[data-store-list],[data-demo-list],#editor-form'))return;
+    if(!document.querySelector('[data-project-list],[data-demo-list],#editor-form'))return;
     try{
       const [data,contract]=await Promise.all(['data/engineering.json','data/catalogue.schema.json'].map(path=>fetch(new URL(path,base),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Catalogue indisponible : '+r.status);return r.json();})));
       schema=contract;catalog=validate(data);
       if(local&&document.querySelector('#editor-form')){try{const draft=localStorage.getItem(draftKey);if(draft)catalog=validate(JSON.parse(draft));}catch{message('Brouillon local invalide ignoré ; catalogue source chargé.',true);}}
-      renderProjects();renderStore();renderDemos();installEditor();
+      renderProjects();renderDemos();installEditor();
       document.querySelectorAll('[data-demo-filter]').forEach(button=>button.addEventListener('click',()=>{demoCategory=button.dataset.demoFilter;document.querySelectorAll('[data-demo-filter]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));renderDemos();}));
       $('#demo-search')?.addEventListener('input',renderDemos);
     }catch(error){message(error.message,true);const target=$('#catalog-count')||$('#demo-count');if(target)target.textContent='Contenu indisponible : '+error.message;}
