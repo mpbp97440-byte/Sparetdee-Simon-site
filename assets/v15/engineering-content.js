@@ -49,7 +49,7 @@
   function publicCard(item,demo=false){
     const card=el('article',undefined,'public-item'),copy=el('div');copy.append(el('p',categories[item.category]||item.category,'eyebrow'),el('h3',item.name),el('p',item.summary));
     if(demo){const isVideo=!['open','demo','play'].includes(item.cta.kind);const target=isVideo?'projets/'+item.slug+'.html#acces':item.cta.url;const action=link(isVideo?'Voir la présentation':item.cta.kind==='play'?'Jouer sur Roblox':item.cta.kind==='open'?'Ouvrir l’application':'Ouvrir la démonstration',target,'button secondary');action.target='_blank';action.rel='noopener noreferrer';copy.append(el('p',item.limitations.join(' · ')||'Consulter les conditions et prérequis de la fiche.','editorial-note'));card.append(copy,action,link(item.demoVideo?'Présentation & vidéo':'Voir la fiche','projets/'+item.slug+'.html#acces','text-link'));}
-    else{copy.append(el('p','Vente non ouverte','editorial-note'));card.append(copy,link('Consulter le projet','projets/'+item.slug+'.html','button secondary'));}
+    else{copy.append(el('p',item.cta.kind==='demo'?'Démo bêta gratuite · Premium à venir':'Vente non ouverte','editorial-note'));card.append(copy,link('Consulter le projet','projets/'+item.slug+'.html','button secondary'));}
     return card;
   }
   function renderProjects(){
@@ -57,11 +57,14 @@
     for(const item of displayed()){
       const row=el('article',undefined,'project-row');row.dataset.product='';row.dataset.category=item.category;
       const content=el('div');content.append(el('h3',item.name),el('p',item.summary));
-      const action=link('Voir le projet','projets/'+item.slug+'.html');action.setAttribute('aria-label','Découvrir '+item.name);
+      const action=link(item.slug.startsWith('agent-')?'Voir la fiche':'Voir le projet','projets/'+item.slug+'.html');action.setAttribute('aria-label','Découvrir '+item.name);
+      const actions=el('div',undefined,'project-actions');actions.append(action);
+      if(item.cta.kind==='demo'&&item.cta.verified){const demo=link('Essayer en démo',item.cta.url);demo.target='_blank';demo.rel='noopener noreferrer';demo.setAttribute('aria-label','Essayer '+item.name+' dans la démo bêta');actions.append(demo);}
       const refonteImages={'office':'office','studio-os':'studio-os','render-nexus':'render-nexus','audio-forensics-lab':'audio-forensics','brenda':'brenda','les-jardins-des-lumelys':'lumelys','studio-ia':'studio-ia','roblox-game-factory':'roblox-factory','gousto-cuisto':'gousto-cuisto'};
       if(refonteImages[item.slug]){const preview=el('div',undefined,'proj-img proj-img-'+refonteImages[item.slug]);preview.setAttribute('role','img');preview.setAttribute('aria-label','Logo 3D '+item.name);row.append(preview);}
-      else{const image=item.images.find(image=>urlSafe(image.src));if(image){const preview=el('img',undefined,'project-preview');preview.src=new URL(image.src,base).href;preview.alt=image.alt;preview.loading='lazy';preview.decoding='async';row.classList.add('has-screenshot');row.append(preview);}}
-      row.append(el('div',categories[item.category]||item.category,'project-category'),content,el('span',item.status||'Informations à venir','project-status'),action);list.append(row);
+      else{const image=item.images.find(image=>urlSafe(image.src));if(image){const preview=el('img',undefined,item.slug.startsWith('agent-')?'':'project-preview');preview.src=new URL(image.src,base).href;preview.alt=image.alt;preview.loading='lazy';preview.decoding='async';if(item.slug.startsWith('agent-')){const frame=el('div',undefined,'agent-img');frame.append(preview);row.append(frame);}else{row.classList.add('has-screenshot');row.append(preview);}}}
+      const statusClass=item.status==='Bientôt disponible'?'project-status status-soon':(item.cta.verified?'project-status status-demo':'project-status');
+      row.append(el('div',categories[item.category]||item.category,'project-category'),content,el('span',item.status||'Informations à venir',statusClass),actions);list.append(row);
     }
     $('#catalog-search')?.dispatchEvent(new Event('input'));
   }
