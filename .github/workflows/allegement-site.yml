@@ -1,0 +1,157 @@
+name: Allegement du site MPBP 440
+
+# Allège le site publié pour que le déploiement GitHub Pages passe :
+# - recompression des vidéos MP4 aux mêmes chemins (H.264 CRF24, plafond 720p)
+# - optimisation des grosses pochettes PNG aux mêmes chemins (redimensionnement + pngquant)
+# - retrait des dossiers de travail preview/, docs/, tests/, tools/ du site publié
+# Une branche d'archive est créée avant toute modification : tout est réversible.
+# Ne se lance que lorsque ce fichier est poussé, ou manuellement (workflow_dispatch).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/allegement-site.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: allegement-site
+  cancel-in-progress: false
+
+jobs:
+  allegement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Garde anti-boucle et branche d'archive
+        run: |
+          set -euo pipefail
+          if [ -f .allegement-effectue ]; then
+            echo "Allegement deja effectue, rien a faire."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          ARCHIVE="archive-avant-allegement-20261211"
+          if git ls-remote --exit-code --heads origin "$ARCHIVE" >/dev/null 2>&1; then
+            echo "Branche d'archive deja presente : $ARCHIVE"
+          else
+            git branch "$ARCHIVE" "$GITHUB_SHA"
+            git push origin "$ARCHIVE"
+            echo "Branche d'archive creee : $ARCHIVE a partir de $GITHUB_SHA"
+          fi
+          echo "Taille avant :"
+          du -sh --exclude=.git . || true
+          find . -path ./.git -prune -o -type f -print | wc -l
+
+      - name: Verifier qu'aucune page publique ne reference les dossiers de travail
+        if: env.SKIP != '1'
+        run: |
+          set -uo pipefail
+          # Cherche des references locales vers preview/, docs/, tests/, tools/
+          # dans les fichiers publics, hors dossiers de travail eux-memes.
+          REFS=$(grep -R -n -E '["'"'"'(= ]/?(preview|docs|tests|tools)/' \
+            --include='*.html' --include='*.css' --include='*.js' --include='*.json' \
+            --exclude-dir=.git --exclude-dir=preview --exclude-dir=docs \
+            --exclude-dir=tests --exclude-dir=tools --exclude-dir=.github \
+            . || true)
+          if [ -n "$REFS" ]; then
+            echo "References publiques vers les dossiers de travail trouvees, abandon par securite :"
+            echo "$REFS"
+            exit 1
+          fi
+          echo "Aucune reference publique vers preview/, docs/, tests/, tools/."
+
+      - name: Installer les outils
+        if: env.SKIP != '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg pngquant imagemagick
+
+      - name: Recompresser les videos aux memes chemins
+        if: env.SKIP != '1'
+        run: |
+          set -uo pipefail
+          find assets -type f -name '*.mp4' -size +5M -print0 |
+          while IFS= read -r -d '' f; do
+            before=$(stat -c%s "$f")
+            dur_before=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
+            tmp="${f%.mp4}.allegement-tmp.mp4"
+            echo "== $f : $before octets, duree ${dur_before}s"
+            if ffmpeg -nostdin -v error -y -i "$f" \
+                -vf "scale='if(gt(iw,1280),1280,iw)':-2" \
+                -c:v libx264 -profile:v high -crf 24 -preset medium \
+                -c:a aac -b:a 128k -movflags +faststart "$tmp"; then
+              after=$(stat -c%s "$tmp")
+              dur_after=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$tmp")
+              ok=$(awk -v a="$dur_before" -v b="$dur_after" 'BEGIN{d=a-b; if(d<0)d=-d; print (d<1.5)?1:0}')
+              if [ "$after" -lt "$before" ] && [ "$ok" = "1" ]; then
+                mv "$tmp" "$f"
+                echo "   -> $after octets, duree ${dur_after}s : remplace"
+              else
+                rm -f "$tmp"
+                echo "   -> garde l'original (apres=$after, duree ${dur_after}s)"
+              fi
+            else
+              rm -f "$tmp"
+              echo "   -> echec ffmpeg, original conserve"
+            fi
+          done
+
+      - name: Optimiser les grosses pochettes PNG aux memes chemins
+        if: env.SKIP != '1'
+        run: |
+          set -uo pipefail
+          find assets -type f -name '*.png' -size +500k -print0 |
+          while IFS= read -r -d '' f; do
+            before=$(stat -c%s "$f")
+            tmp1="${f%.png}.allegement-tmp.png"
+            tmp2="${f%.png}.allegement-tmp2.png"
+            echo "== $f : $before octets"
+            if convert "$f" -resize '1200x1200>' -strip "$tmp1" 2>/dev/null; then
+              if pngquant --quality=60-85 --speed 1 --force --output "$tmp2" "$tmp1" 2>/dev/null; then
+                mv "$tmp2" "$tmp1"
+              fi
+              after=$(stat -c%s "$tmp1")
+              if [ "$after" -lt "$before" ]; then
+                mv "$tmp1" "$f"
+                echo "   -> $after octets : remplace"
+              else
+                rm -f "$tmp1"
+                echo "   -> garde l'original"
+              fi
+            else
+              rm -f "$tmp1" "$tmp2"
+              echo "   -> echec conversion, original conserve"
+            fi
+          done
+
+      - name: Retirer les dossiers de travail du site publie
+        if: env.SKIP != '1'
+        run: |
+          set -euo pipefail
+          git rm -r -q --ignore-unmatch preview docs tests tools
+          echo "Dossiers de travail retires (conserves dans la branche d'archive)."
+
+      - name: Commit et push
+        if: env.SKIP != '1'
+        run: |
+          set -euo pipefail
+          date -u +"Allegement effectue le %Y-%m-%d %H:%M UTC" > .allegement-effectue
+          echo "Taille apres :"
+          du -sh --exclude=.git . || true
+          find . -path ./.git -prune -o -type f -print | wc -l
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short | head -100
+          git commit -m "Allegement du site : videos et pochettes optimisees, dossiers de travail retires"
+          git push origin HEAD:main
+          echo "Push effectue, le deploiement Pages doit se relancer."
