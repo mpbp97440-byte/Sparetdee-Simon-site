@@ -1,0 +1,10 @@
+/* MPBP 440 — agents disponibles en démo + section jeux, cohérence page 2 */
+body.refonte .project-row .agent-img{height:230px;overflow:hidden;border:1px solid rgba(255,215,0,.7);clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);background:#050505}
+body.refonte .project-row .agent-img img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+body.refonte .project-status.status-demo{color:#140d02;background:linear-gradient(135deg,#b8860b,#ffd700 55%,#fff0b3);border:1px solid #ffd700;font-weight:700}
+body.refonte .project-status.status-soon{color:#d8c493;border:1px dashed rgba(212,175,55,.65);background:rgba(212,175,55,.07)}
+body.refonte .project-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+body.refonte .game-editorial .game-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+body.refonte .game-editorial .game-badges{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+body.refonte .game-editorial .game-badge{font-family:'Share Tech Mono',monospace;text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;color:#ffe9a3;border:1px solid rgba(255,215,0,.65);background:rgba(212,175,55,.1);padding:8px 12px}
+@media(max-width:640px){body.refonte .project-actions a,body.refonte .game-editorial .game-actions a{flex:1 1 auto;text-align:center}}
