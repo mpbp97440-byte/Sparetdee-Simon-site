@@ -46,3 +46,8 @@ body.v12-menu-open { overflow: hidden; }
 .v12-content-footer { display: flex; justify-content: center; gap: 32px; }
 .v12-home-legacy { height: 0; overflow: hidden; }
 .noise, #topBtn { display: none; }
+
+/* Correctif menu mobile 2026-12-13 : panneaux toujours dans l'écran */
+.v12-mobile-menu__surface{box-sizing:border-box;max-width:100vw}
+.v12-more__menu{box-sizing:border-box;max-width:calc(100vw - 24px)}
+@media (max-width:720px){.v12-more__menu{position:fixed;left:12px;right:12px;top:76px;min-width:0;width:auto;max-height:calc(100dvh - 96px);overflow-y:auto}.v12-mobile-menu__surface{width:min(430px,100vw)}}
