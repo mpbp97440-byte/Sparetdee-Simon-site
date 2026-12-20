@@ -1,5 +1,16 @@
 [
   {
+    "id": "fake-noel-remix-avant-premiere-20261220",
+    "date": "2026-12-20",
+    "title": "Fake Noël Remix — le clip en avant-première",
+    "text": "Sparetdee Simon et Makéda Muse dévoilent en avant-première le clip officiel de « Fake Noël Remix », en animation 3D premium : deux réalités, l’avenue dorée des vitrines d’un côté, la rue sombre de l’autre, jusqu’au sapin qui rassemble tout le monde. « Noël devrait unir, pas creuser l’abîme. » Le titre sort officiellement le 28 décembre 2026 ; en attendant, le clip complet est à découvrir dès maintenant.",
+    "type": "avant-première",
+    "image": "assets/covers/fake-noel-remix.svg",
+    "url": "https://youtu.be/qWQv7QRJC9s",
+    "buttonText": "Voir le clip en avant-première",
+    "artist": "Sparetdee Simon feat. Makéda Muse"
+  },
+  {
     "id": "mpbp-engineering-vitrine-20261123",
     "date": "2026-11-23",
     "title": "MPBP ouvre son univers Design & Software Engineering",

@@ -34,7 +34,20 @@
       "deezer": "https://link.deezer.com/s/351DiofztoXAfDAAVSqVv"
     }
   },
-  "upcoming": [],
+  "upcoming": [
+    {
+      "id": "fake-noel-remix",
+      "title": "Fake Noël Remix",
+      "artist": "Sparetdee Simon feat. Makéda Muse",
+      "artists": ["Sparetdee Simon", "Makéda Muse"],
+      "date": "2026-12-28",
+      "status": "Bientôt disponible",
+      "label": "Bientôt disponible · Sortie officielle le 28 décembre 2026",
+      "type": "Single",
+      "cover": "assets/covers/fake-noel-remix.svg",
+      "description": "Le nouveau duo de Sparetdee Simon et Makéda Muse : deux réalités, l’une dorée, l’autre sombre. Le clip officiel en animation 3D est déjà visible en avant-première sur MPBP TV et YouTube ; le titre sort officiellement le 28 décembre 2026. © M.P.B.P 440 Corp.2026"
+    }
+  ],
   "tracks": [
     {
       "id": "prince-des-etoiles-remix",
