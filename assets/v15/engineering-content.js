@@ -46,9 +46,26 @@
   }
   function displayed(){return catalog.items.filter(i=>i.public&&i.status!=='Retiré').sort((a,b)=>a.order-b.order);}
   function link(label,path,className){const a=el('a',label,className);a.href=new URL(path,base).href;return a;}
+  function demoActionLabel(item){
+    const labels={'gousto-cuisto':'Ouvrir Gousto Cuisto','les-jardins-des-lumelys':'Jouer sur Roblox','varelia':'Explorer VARÉLIA','petanque-des-legendes':'Jouer à la pétanque','render-nexus':'Ouvrir Render Nexus'};
+    if(labels[item.slug])return labels[item.slug];
+    if(item.cta.kind==='demo')return 'Essayer '+item.name+' gratuitement';
+    if(item.cta.kind==='play')return 'Jouer maintenant';
+    if(item.cta.kind==='open')return 'Ouvrir l’application';
+    return 'Voir la présentation';
+  }
+  function demoStatusLabel(item){
+    const labels={'gousto-cuisto':'Disponible en ligne','les-jardins-des-lumelys':'Bêta publique Roblox · 16+','varelia':'Légendes du Var · en ligne','petanque-des-legendes':'Jeu en ligne · hub VARÉLIA','render-nexus':'Disponible — utilisable en ligne'};
+    if(labels[item.slug])return labels[item.slug];
+    if(item.cta.kind==='demo')return 'Essais gratuits Découverte';
+    return item.status||'Accès en ligne';
+  }
   function publicCard(item,demo=false){
-    const card=el('article',undefined,'public-item'),copy=el('div');copy.append(el('p',categories[item.category]||item.category,'eyebrow'),el('h3',item.name),el('p',item.summary));
-    if(demo){const isVideo=!['open','demo','play'].includes(item.cta.kind);const target=isVideo?'projets/'+item.slug+'.html#acces':item.cta.url;const action=link(isVideo?'Voir la présentation':item.cta.kind==='play'?'Jouer sur Roblox':item.cta.kind==='open'?'Ouvrir l’application':'Ouvrir la démonstration',target,'button secondary');action.target='_blank';action.rel='noopener noreferrer';copy.append(el('p',item.limitations.join(' · ')||'Consulter les conditions et prérequis de la fiche.','editorial-note'));card.append(copy,action,link(item.demoVideo?'Présentation & vidéo':'Voir la fiche','projets/'+item.slug+'.html#acces','text-link'));}
+    const card=el('article',undefined,'public-item demo-card demo-card-'+item.slug),copy=el('div',undefined,'demo-card-copy');
+    copy.append(el('p',categories[item.category]||item.category,'eyebrow'),el('h3',item.name),el('p',item.summary));
+    const image=item.images.find(entry=>urlSafe(entry.src));
+    if(image){const figure=el('figure',undefined,'demo-card-media');const img=el('img');img.src=new URL(image.src,base).href;img.alt=image.alt;img.loading='lazy';img.decoding='async';figure.append(img,el('figcaption',demoStatusLabel(item),'demo-card-badge'));card.append(figure);}
+    if(demo){const isVideo=!['open','demo','play'].includes(item.cta.kind);const target=isVideo?'projets/'+item.slug+'.html#acces':item.cta.url;const action=link(demoActionLabel(item),target,'button demo-card-cta');action.target='_blank';action.rel='noopener noreferrer';action.setAttribute('aria-label',demoActionLabel(item)+' — '+item.name+' (nouvel onglet)');const limits=item.limitations.slice(0,2).join(' · ');if(limits)copy.append(el('p',limits,'editorial-note demo-card-limits'));const actions=el('div',undefined,'demo-card-actions');actions.append(action,link(item.demoVideo?'Présentation & vidéo':'Voir la fiche','projets/'+item.slug+'.html#acces','text-link'));copy.append(actions);card.append(copy);}
     else{copy.append(el('p',item.cta.kind==='demo'?'Démo bêta gratuite · Premium à venir':'Vente non ouverte','editorial-note'));card.append(copy,link('Consulter le projet','projets/'+item.slug+'.html','button secondary'));}
     return card;
   }
@@ -60,10 +77,11 @@
       const action=link(item.slug.startsWith('agent-')?'Voir la fiche':'Voir le projet','projets/'+item.slug+'.html');action.setAttribute('aria-label','Découvrir '+item.name);
       const actions=el('div',undefined,'project-actions');actions.append(action);
       if(item.cta.kind==='demo'&&item.cta.verified){const demo=link('Essayer en démo',item.cta.url);demo.target='_blank';demo.rel='noopener noreferrer';demo.setAttribute('aria-label','Essayer '+item.name+' dans la démo bêta');actions.append(demo);}
+      else if(['open','play'].includes(item.cta.kind)&&item.cta.verified){const access=link(demoActionLabel(item),item.cta.url);access.target='_blank';access.rel='noopener noreferrer';access.setAttribute('aria-label',demoActionLabel(item)+' — '+item.name+' (nouvel onglet)');actions.append(access);}
       const refonteImages={'office':'office','studio-os':'studio-os','render-nexus':'render-nexus','audio-forensics-lab':'audio-forensics','brenda':'brenda','les-jardins-des-lumelys':'lumelys','studio-ia':'studio-ia','roblox-game-factory':'roblox-factory','gousto-cuisto':'gousto-cuisto'};
       if(refonteImages[item.slug]){const preview=el('div',undefined,'proj-img proj-img-'+refonteImages[item.slug]);preview.setAttribute('role','img');preview.setAttribute('aria-label','Logo 3D '+item.name);row.append(preview);}
       else{const image=item.images.find(image=>urlSafe(image.src));if(image){const preview=el('img',undefined,item.slug.startsWith('agent-')?'':'project-preview');preview.src=new URL(image.src,base).href;preview.alt=image.alt;preview.loading='lazy';preview.decoding='async';if(item.slug.startsWith('agent-')){const frame=el('div',undefined,'agent-img');frame.append(preview);row.append(frame);}else{row.classList.add('has-screenshot');row.append(preview);}}}
-      const displayStatus=item.cta.kind==='demo'?'Disponible en démo bêta':item.slug==='les-jardins-des-lumelys'?'Bêta publique Roblox':item.slug==='gousto-cuisto'?'Disponible en ligne':item.status==='En développement'?'Bientôt disponible':item.status;const statusClass=displayStatus==='Bientôt disponible'?'project-status status-soon':(item.cta.verified?'project-status status-demo':'project-status');
+      const displayStatus=item.cta.kind==='demo'?'Disponible en démo bêta':item.slug==='les-jardins-des-lumelys'?'Bêta publique Roblox':item.slug==='gousto-cuisto'?'Disponible en ligne':item.slug==='varelia'?'Légendes du Var · en ligne':item.slug==='petanque-des-legendes'?'Jeu en ligne · hub VARÉLIA':item.slug==='render-nexus'?'Disponible — utilisable en ligne':item.status==='En développement'?'Bientôt disponible':item.status;const statusClass=displayStatus==='Bientôt disponible'?'project-status status-soon':(item.cta.verified?'project-status status-demo':'project-status');
       row.append(el('div',categories[item.category]||item.category,'project-category'),content,el('span',displayStatus||'Informations à venir',statusClass),actions);list.append(row);
     }
     $('#catalog-search')?.dispatchEvent(new Event('input'));

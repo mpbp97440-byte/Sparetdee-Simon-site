@@ -415,7 +415,7 @@
       "platforms": [],
       "requirements": [],
       "hosting": null,
-      "status": "Disponible — utilisable en ligne",
+      "status": "Disponible",
       "version": null,
       "updatedAt": "2026-12-24",
       "changelog": [],
@@ -772,6 +772,149 @@
         "commercial": false,
         "checkedAt": "2026-11-23",
         "source": "Site public et JavaScript v30 examinés le 23 novembre 2026. localStorage/IndexedDB et appels /api/gousto-ai identifiés ; accueil et navigation accessibles sans compte. Fonctions IA, scanner et conservation serveur non testés. Libre utilisation temporaire confirmée par le propriétaire."
+      }
+    },
+    {
+      "id": "mpbp-varelia",
+      "slug": "varelia",
+      "category": "game",
+      "name": "VARÉLIA — Mythes et légendes du Var",
+      "summary": "Explorez les mythes et légendes du Var en cartes premium : lieux, héros et récits du territoire, à découvrir dans le navigateur, sur téléphone comme sur ordinateur.",
+      "description": "VARÉLIA — Mythes et légendes du Var rassemble les récits, lieux et figures légendaires du département dans une collection de cartes illustrées premium. Parcourez l’album, ouvrez chaque légende et partez à la découverte du Var, de ses villages, de ses gorges et de son littoral. Accès en ligne dans le navigateur, sans installation.",
+      "images": [
+        {
+          "src": "/assets/engineering/varelia/varelia-legendes.svg",
+          "alt": "VARÉLIA — carte légendaire Le Dragon de Draguignan, cadre doré premium"
+        }
+      ],
+      "demoVideo": null,
+      "features": [
+        "Cartes premium des mythes et légendes du Var",
+        "Album de légendes à explorer lieu par lieu",
+        "Illustrations originales signées MPBP 440",
+        "Accessible dans le navigateur, téléphone et ordinateur"
+      ],
+      "limitations": [
+        "Version en évolution : contenus et fonctions peuvent être enrichis",
+        "Connexion Internet nécessaire",
+        "Aucune vente ni abonnement actif pour cet accès"
+      ],
+      "useCases": [
+        "Découvrir les légendes du Var",
+        "Préparer une visite des lieux racontés"
+      ],
+      "platforms": [
+        "Navigateur web sur ordinateur",
+        "Tablette et smartphone selon compatibilité"
+      ],
+      "requirements": [
+        "Navigateur récent avec JavaScript",
+        "Connexion Internet"
+      ],
+      "hosting": "cloud",
+      "status": "Bêta",
+      "version": null,
+      "updatedAt": "2026-12-31",
+      "changelog": [],
+      "documentation": [
+        {
+          "label": "Ouvrir VARÉLIA",
+          "url": "https://varelia.mpbp440.com/"
+        }
+      ],
+      "pricing": {
+        "model": "unconfirmed",
+        "amount": null,
+        "currency": null,
+        "taxInformation": null,
+        "enabled": false
+      },
+      "license": null,
+      "cta": {
+        "kind": "open",
+        "url": "https://varelia.mpbp440.com/",
+        "verified": true
+      },
+      "public": true,
+      "order": 14,
+      "verification": {
+        "content": true,
+        "access": true,
+        "commercial": false,
+        "checkedAt": "2026-12-31",
+        "source": "Lien fourni et demandé par Simon le 31 décembre 2026 pour les démos/test du site ; site VARÉLIA en ligne vérifié le même jour. Aucune vente active."
+      }
+    },
+    {
+      "id": "mpbp-petanque-des-legendes",
+      "slug": "petanque-des-legendes",
+      "category": "game",
+      "name": "Pétanque des Légendes",
+      "summary": "La pétanque des légendes du Var, dans le navigateur : choisissez votre héros et votre terrain varois, pointez ou tirez jusqu’à 13 points, en solo, contre l’ordinateur ou à deux sur le même téléphone.",
+      "description": "Pétanque des Légendes se joue dans le hub Jeux de VARÉLIA : choisissez votre héros favori et un terrain varois — port, platanes, Verdon… — puis pointez ou tirez jusqu’à 13 points. Détente solo, duel contre l’ordinateur, ou à deux sur le même téléphone, avec les titres de Sparetdee Simon en rotation. Règles : 3 boules chacun, l’équipe qui ne tient pas le point joue, mène gagnée égale autant de points que de boules plus près du cochonnet que la meilleure adverse.",
+      "images": [
+        {
+          "src": "/assets/engineering/varelia/petanque-des-legendes.svg",
+          "alt": "Pétanque des Légendes — terrain de pétanque du port de Saint-Tropez au coucher du soleil"
+        }
+      ],
+      "demoVideo": null,
+      "features": [
+        "Terrains varois illustrés : port, platanes, Verdon…",
+        "Solo, duel contre l’ordinateur ou deux joueurs sur le même téléphone",
+        "Pointer ou tirer, puissance, effet et visée réglables",
+        "Titres de Sparetdee Simon en rotation pendant la partie"
+      ],
+      "limitations": [
+        "Se joue dans le hub Jeux de VARÉLIA",
+        "Connexion Internet nécessaire au chargement",
+        "Compétition en réseau non encore ouverte ; classement local sur l’appareil",
+        "Aucune vente ni abonnement actif pour cet accès"
+      ],
+      "useCases": [
+        "Partie rapide de pétanque sur téléphone",
+        "Découvrir les terrains et légendes du Var en jouant"
+      ],
+      "platforms": [
+        "Navigateur web sur ordinateur",
+        "Tablette et smartphone selon compatibilité"
+      ],
+      "requirements": [
+        "Navigateur récent avec JavaScript",
+        "Connexion Internet"
+      ],
+      "hosting": "cloud",
+      "status": "Démonstration disponible",
+      "version": null,
+      "updatedAt": "2026-12-31",
+      "changelog": [],
+      "documentation": [
+        {
+          "label": "Jouer à la Pétanque des Légendes",
+          "url": "https://varelia.mpbp440.com/jeux/"
+        }
+      ],
+      "pricing": {
+        "model": "unconfirmed",
+        "amount": null,
+        "currency": null,
+        "taxInformation": null,
+        "enabled": false
+      },
+      "license": null,
+      "cta": {
+        "kind": "play",
+        "url": "https://varelia.mpbp440.com/jeux/",
+        "verified": true
+      },
+      "public": true,
+      "order": 15,
+      "verification": {
+        "content": true,
+        "access": true,
+        "commercial": false,
+        "checkedAt": "2026-12-31",
+        "source": "Lien fourni et demandé par Simon le 31 décembre 2026 ; page Jeux de VARÉLIA vérifiée en ligne le même jour (Pétanque des Légendes, règles et terrains). Aucune vente active."
       }
     }
   ]
