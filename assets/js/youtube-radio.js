@@ -8,13 +8,24 @@
   mount.innerHTML = `
     <div class="youtubeRadio__head"><div><p class="v12-eyebrow">Radio MPBP440 · YouTube</p><h3>64 titres en entier</h3><p>Appuie sur « Écouter la playlist » ou choisis un titre. Lecture entière sans compte, publicités YouTube possibles.</p></div></div>
     <div class="youtubeRadio__frame"><div id="youtubeRadioPlayer"></div></div>
-    <div class="youtubeRadio__controls"><button type="button" id="youtubeRadioPlay" class="youtubeRadio__play">▶ Écouter la playlist</button><button type="button" id="youtubeRadioPause">⏸ Pause</button><button type="button" id="youtubeRadioPrev">Titre précédent</button><button type="button" id="youtubeRadioNext">Titre suivant</button><button type="button" id="youtubeRadioFullscreen">Plein écran / PiP</button></div>
-    <p id="youtubeRadioWake" aria-live="polite">Écran maintenu éveillé pendant la lecture si le téléphone l’autorise.</p><p id="youtubeRadioNow" aria-live="polite">Prêt — 1. ${esc(tracks[0].title)} — ${esc(tracks[0].artist)}</p>
+    <div class="youtubeRadio__controls"><button type="button" id="youtubeRadioPlay" class="youtubeRadio__play">▶ Écouter la playlist</button><button type="button" id="youtubeRadioPause">⏸ Pause</button><button type="button" id="youtubeRadioPrev">Titre précédent</button><button type="button" id="youtubeRadioNext">Titre suivant</button><button type="button" id="youtubeRadioFullscreen">Plein écran / PiP</button><button type="button" id="youtubeRadioWakeSettings">Réglage écran éveillé</button><button type="button" id="youtubeRadioQuit">Quitter le lecteur</button></div>
+    <div id="youtubeRadioConsent" class="youtubeRadio__consent" role="dialog" aria-modal="false" aria-labelledby="youtubeRadioConsentTitle" hidden>
+      <h4 id="youtubeRadioConsentTitle">Garder l’écran allumé pendant l’écoute ?</h4>
+      <p>Pour écouter toute la playlist sans que le téléphone se mette en veille, MPBP440 peut demander à votre appareil de garder l’écran éveillé <strong>uniquement pendant la lecture</strong>. Cela utilise davantage de batterie. Dès que vous mettez en pause, quittez le lecteur ou fermez la page, cette autorisation prend fin et votre téléphone revient automatiquement à vos réglages habituels.</p>
+      <p><strong>En choisissant « J’accepte », vous autorisez le maintien de l’écran allumé pendant la lecture.</strong> Vous pouvez aussi écouter sans cette option : la mise en veille pourra alors couper le son.</p>
+      <div class="youtubeRadio__consentActions">
+        <button type="button" id="youtubeRadioConsentAccept" class="youtubeRadio__play">J’accepte — garder l’écran éveillé et écouter</button>
+        <button type="button" id="youtubeRadioConsentRefuse">Écouter sans anti-veille</button>
+        <button type="button" id="youtubeRadioConsentCancel">Annuler</button>
+      </div>
+    </div>
+    <p id="youtubeRadioWake" aria-live="polite">Anti-veille : aucune autorisation demandée pour le moment.</p><p id="youtubeRadioNow" aria-live="polite">Prêt — 1. ${esc(tracks[0].title)} — ${esc(tracks[0].artist)}</p>
     <ol class="youtubeRadio__list">${tracks.map((t,i)=>`<li><button type="button" data-i="${i}"><span>${i+1}. ${esc(t.title)}</span><small>${esc(t.artist)} · ${esc(t.duration)}</small></button></li>`).join('')}</ol>`;
   let current = 0, player = null, playerReady = false, pendingPlay = null;
-  let wakeLock = null, desiredPlaying = false;
+  let wakeLock = null, desiredPlaying = false, wakeConsent = null, pendingConsentAction = null, consentBeforeSettings = null;
   const wakeStatus = document.getElementById('youtubeRadioWake');
   const requestWakeLock = async () => {
+    if (wakeConsent !== true) return;
     if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') {
       if (wakeStatus) wakeStatus.textContent = 'Maintien d’écran non disponible sur ce navigateur : le téléphone peut se mettre en veille.';
       return;
@@ -24,18 +35,29 @@
         wakeLock = await navigator.wakeLock.request('screen');
         wakeLock.addEventListener('release', () => { wakeLock = null; });
       }
-      if (wakeStatus) wakeStatus.textContent = 'Écran maintenu éveillé pendant la lecture. Verrouiller manuellement le téléphone coupe YouTube sur iPhone.';
+      if (wakeStatus) wakeStatus.textContent = 'Autorisation acceptée : écran maintenu éveillé pendant la lecture. Pause, sortie du lecteur ou fermeture de la page = retour à vos réglages. Verrouiller manuellement le téléphone coupe YouTube sur iPhone.';
     } catch (_) {
       if (wakeStatus) wakeStatus.textContent = 'Le téléphone a refusé le maintien d’écran (batterie ou réglages) : la veille peut couper le son.';
     }
   };
-  const releaseWakeLock = async () => { try { if (wakeLock) await wakeLock.release(); } catch (_) {} wakeLock = null; };
+  const releaseWakeLock = async (message) => { try { if (wakeLock) await wakeLock.release(); } catch (_) {} wakeLock = null; if (message && wakeStatus) wakeStatus.textContent = message; };
+  const consentBox = document.getElementById('youtubeRadioConsent');
+  const askWakeConsent = action => {
+    pendingConsentAction = action;
+    if (consentBox) { consentBox.hidden = false; consentBox.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+    const accept = document.getElementById('youtubeRadioConsentAccept');
+    if (accept) accept.focus({preventScroll:true});
+  };
+  const runWithWakeConsent = action => {
+    if (wakeConsent === null) askWakeConsent(action);
+    else action();
+  };
   const setMediaSession = i => {
     if (!('mediaSession' in navigator) || !tracks[i]) return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({ title: tracks[i].title, artist: tracks[i].artist, album: 'Radio MPBP440', artwork: [{ src: `https://i.ytimg.com/vi/${tracks[i].videoId}/hqdefault.jpg`, sizes: '480x360', type: 'image/jpeg' }] });
-      navigator.mediaSession.setActionHandler('play', () => { desiredPlaying = true; requestWakeLock(); if (playerReady && player) player.playVideo(); });
-      navigator.mediaSession.setActionHandler('pause', () => { desiredPlaying = false; if (playerReady && player) player.pauseVideo(); releaseWakeLock(); });
+      navigator.mediaSession.setActionHandler('play', () => runWithWakeConsent(() => { desiredPlaying = true; requestWakeLock(); if (playerReady && player) player.playVideo(); }));
+      navigator.mediaSession.setActionHandler('pause', () => { desiredPlaying = false; if (playerReady && player) player.pauseVideo(); releaseWakeLock('Lecture en pause : anti-veille libéré, retour à vos réglages habituels.'); });
       navigator.mediaSession.setActionHandler('previoustrack', () => loadTrack((current - 1 + tracks.length) % tracks.length));
       navigator.mediaSession.setActionHandler('nexttrack', () => loadTrack((current + 1) % tracks.length));
     } catch (_) {}
@@ -47,13 +69,14 @@
   // l'utilisateur, ce qui lance réellement la lecture sur iPhone.
   // L'ancien iframe créé au clic avec playlist= affichait le titre 2
   // sans démarrer.
-  const loadTrack = i => {
+  const loadTrackNow = i => {
     desiredPlaying = true; requestWakeLock();
     mark(i);
     if (playerReady && player) { player.loadVideoById(tracks[i].videoId); }
     else { pendingPlay = i; }
   };
-  document.getElementById('youtubeRadioPlay').addEventListener('click',()=>{
+  const loadTrack = i => runWithWakeConsent(() => loadTrackNow(i));
+  const startPlaylist = () => {
     desiredPlaying = true; requestWakeLock();
     mark(0);
     if (playerReady && player) {
@@ -61,11 +84,45 @@
       if (data && data.video_id === tracks[0].videoId) player.playVideo();
       else player.loadVideoById(tracks[0].videoId);
     } else { pendingPlay = 0; }
+  };
+  document.getElementById('youtubeRadioPlay').addEventListener('click',()=>runWithWakeConsent(startPlaylist));
+  document.getElementById('youtubeRadioConsentAccept').addEventListener('click',()=>{
+    wakeConsent = true; consentBeforeSettings = null;
+    if (consentBox) consentBox.hidden = true;
+    const action = pendingConsentAction; pendingConsentAction = null;
+    if (action) action(); else if (desiredPlaying) requestWakeLock();
+    else if (wakeStatus) wakeStatus.textContent = 'Autorisation acceptée : l’écran sera maintenu éveillé dès le lancement de la lecture.';
+  });
+  document.getElementById('youtubeRadioConsentRefuse').addEventListener('click',()=>{
+    wakeConsent = false; consentBeforeSettings = null;
+    releaseWakeLock('Écoute sans anti-veille : vos réglages habituels restent actifs, la veille peut couper le son.');
+    if (consentBox) consentBox.hidden = true;
+    const action = pendingConsentAction; pendingConsentAction = null;
+    if (action) action();
+  });
+  document.getElementById('youtubeRadioConsentCancel').addEventListener('click',()=>{
+    wakeConsent = consentBeforeSettings; consentBeforeSettings = null;
+    pendingConsentAction = null;
+    if (consentBox) consentBox.hidden = true;
+    if (wakeStatus) wakeStatus.textContent = wakeConsent === true ? 'Réglage inchangé : autorisation anti-veille toujours acceptée.' : 'Lancement annulé : aucune autorisation anti-veille accordée.'; if (wakeConsent === true && desiredPlaying) requestWakeLock();
+  });
+  document.getElementById('youtubeRadioWakeSettings').addEventListener('click',()=>{
+    consentBeforeSettings = wakeConsent;
+    wakeConsent = null;
+    releaseWakeLock();
+    askWakeConsent(desiredPlaying ? () => requestWakeLock() : null);
+  });
+  document.getElementById('youtubeRadioQuit').addEventListener('click',()=>{
+    desiredPlaying = false; pendingPlay = null; pendingConsentAction = null; wakeConsent = null;
+    if (playerReady && player) player.pauseVideo();
+    if (consentBox) consentBox.hidden = true;
+    releaseWakeLock('Lecteur quitté : anti-veille libéré, retour à vos réglages habituels.');
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
   });
   document.getElementById('youtubeRadioPause').addEventListener('click',()=>{
     desiredPlaying = false;
     if (playerReady && player) player.pauseVideo();
-    releaseWakeLock();
+    releaseWakeLock('Lecture en pause : anti-veille libéré, retour à vos réglages habituels.');
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
   });
   document.getElementById('youtubeRadioFullscreen').addEventListener('click',()=>{
@@ -74,6 +131,7 @@
     else if (frame && frame.webkitEnterFullscreen) frame.webkitEnterFullscreen();
   });
   document.addEventListener('visibilitychange',()=>{
+    if (document.visibilityState !== 'visible') releaseWakeLock();
     if (document.visibilityState === 'visible' && desiredPlaying) {
       requestWakeLock();
       // Après un appel ou un retour sur la page, tenter de reprendre.
@@ -83,6 +141,8 @@
       }
     }
   });
+  window.addEventListener('pagehide',()=>releaseWakeLock());
+  window.addEventListener('beforeunload',()=>releaseWakeLock());
   document.getElementById('youtubeRadioNext').addEventListener('click',()=>loadTrack((current+1)%tracks.length));
   document.getElementById('youtubeRadioPrev').addEventListener('click',()=>loadTrack((current-1+tracks.length)%tracks.length));
   mount.querySelectorAll('.youtubeRadio__list button').forEach(b=>b.addEventListener('click',()=>{loadTrack(+b.dataset.i); mount.scrollIntoView({behavior:'smooth',block:'start'});}));
@@ -96,9 +156,19 @@
           if (pendingPlay !== null) { const i = pendingPlay; pendingPlay = null; mark(i); player.loadVideoById(tracks[i].videoId); }
         },
         onStateChange: e => {
-          if (e.data === YT.PlayerState.ENDED) loadTrack((current+1)%tracks.length);
-          if (e.data === YT.PlayerState.PAUSED && !desiredPlaying) releaseWakeLock();
+          if (e.data === YT.PlayerState.ENDED && desiredPlaying) loadTrackNow((current+1)%tracks.length);
+          if (e.data === YT.PlayerState.PAUSED) { desiredPlaying = false; releaseWakeLock('Lecture en pause : anti-veille libéré, retour à vos réglages habituels.'); }
           if (e.data === YT.PlayerState.PLAYING) {
+            if (wakeConsent === null) {
+              // Lecture lancée via le bouton natif YouTube : on met en pause
+              // pour demander d'abord le choix anti-veille, sans rien imposer.
+              desiredPlaying = false;
+              const id0 = player.getVideoData && player.getVideoData().video_id;
+              const i0 = tracks.findIndex(t=>t.videoId===id0);
+              player.pauseVideo();
+              askWakeConsent(() => loadTrackNow(i0 >= 0 ? i0 : current));
+              return;
+            }
             desiredPlaying = true; requestWakeLock();
             if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
             const id = player.getVideoData && player.getVideoData().video_id;
