@@ -8,11 +8,39 @@
   mount.innerHTML = `
     <div class="youtubeRadio__head"><div><p class="v12-eyebrow">Radio MPBP440 · YouTube</p><h3>64 titres en entier</h3><p>Appuie sur « Écouter la playlist » ou choisis un titre. Lecture entière sans compte, publicités YouTube possibles.</p></div></div>
     <div class="youtubeRadio__frame"><div id="youtubeRadioPlayer"></div></div>
-    <div class="youtubeRadio__controls"><button type="button" id="youtubeRadioPlay" class="youtubeRadio__play">▶ Écouter la playlist</button><button type="button" id="youtubeRadioPrev">Titre précédent</button><button type="button" id="youtubeRadioNext">Titre suivant</button></div>
-    <p id="youtubeRadioNow" aria-live="polite">Prêt — 1. ${esc(tracks[0].title)} — ${esc(tracks[0].artist)}</p>
+    <div class="youtubeRadio__controls"><button type="button" id="youtubeRadioPlay" class="youtubeRadio__play">▶ Écouter la playlist</button><button type="button" id="youtubeRadioPause">⏸ Pause</button><button type="button" id="youtubeRadioPrev">Titre précédent</button><button type="button" id="youtubeRadioNext">Titre suivant</button><button type="button" id="youtubeRadioFullscreen">Plein écran / PiP</button></div>
+    <p id="youtubeRadioWake" aria-live="polite">Écran maintenu éveillé pendant la lecture si le téléphone l’autorise.</p><p id="youtubeRadioNow" aria-live="polite">Prêt — 1. ${esc(tracks[0].title)} — ${esc(tracks[0].artist)}</p>
     <ol class="youtubeRadio__list">${tracks.map((t,i)=>`<li><button type="button" data-i="${i}"><span>${i+1}. ${esc(t.title)}</span><small>${esc(t.artist)} · ${esc(t.duration)}</small></button></li>`).join('')}</ol>`;
   let current = 0, player = null, playerReady = false, pendingPlay = null;
-  const mark = i => { current=i; mount.querySelectorAll('.youtubeRadio__list button').forEach((b,j)=>b.classList.toggle('on',j===i)); if(tracks[i]) document.getElementById('youtubeRadioNow').textContent = `Lecture : ${i+1}. ${tracks[i].title} — ${tracks[i].artist}`; };
+  let wakeLock = null, desiredPlaying = false;
+  const wakeStatus = document.getElementById('youtubeRadioWake');
+  const requestWakeLock = async () => {
+    if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') {
+      if (wakeStatus) wakeStatus.textContent = 'Maintien d’écran non disponible sur ce navigateur : le téléphone peut se mettre en veille.';
+      return;
+    }
+    try {
+      if (!wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+      if (wakeStatus) wakeStatus.textContent = 'Écran maintenu éveillé pendant la lecture. Verrouiller manuellement le téléphone coupe YouTube sur iPhone.';
+    } catch (_) {
+      if (wakeStatus) wakeStatus.textContent = 'Le téléphone a refusé le maintien d’écran (batterie ou réglages) : la veille peut couper le son.';
+    }
+  };
+  const releaseWakeLock = async () => { try { if (wakeLock) await wakeLock.release(); } catch (_) {} wakeLock = null; };
+  const setMediaSession = i => {
+    if (!('mediaSession' in navigator) || !tracks[i]) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: tracks[i].title, artist: tracks[i].artist, album: 'Radio MPBP440', artwork: [{ src: `https://i.ytimg.com/vi/${tracks[i].videoId}/hqdefault.jpg`, sizes: '480x360', type: 'image/jpeg' }] });
+      navigator.mediaSession.setActionHandler('play', () => { desiredPlaying = true; requestWakeLock(); if (playerReady && player) player.playVideo(); });
+      navigator.mediaSession.setActionHandler('pause', () => { desiredPlaying = false; if (playerReady && player) player.pauseVideo(); releaseWakeLock(); });
+      navigator.mediaSession.setActionHandler('previoustrack', () => loadTrack((current - 1 + tracks.length) % tracks.length));
+      navigator.mediaSession.setActionHandler('nexttrack', () => loadTrack((current + 1) % tracks.length));
+    } catch (_) {}
+  };
+  const mark = i => { current=i; setMediaSession(i); mount.querySelectorAll('.youtubeRadio__list button').forEach((b,j)=>b.classList.toggle('on',j===i)); if(tracks[i]) document.getElementById('youtubeRadioNow').textContent = `Lecture : ${i+1}. ${tracks[i].title} — ${tracks[i].artist}`; };
   mark(0);
   // Lecteur YouTube API préchargé avec le titre 1 en attente (cue) :
   // le clic sur le bouton jaune appelle playVideo() dans le geste de
@@ -20,17 +48,40 @@
   // L'ancien iframe créé au clic avec playlist= affichait le titre 2
   // sans démarrer.
   const loadTrack = i => {
+    desiredPlaying = true; requestWakeLock();
     mark(i);
     if (playerReady && player) { player.loadVideoById(tracks[i].videoId); }
     else { pendingPlay = i; }
   };
   document.getElementById('youtubeRadioPlay').addEventListener('click',()=>{
+    desiredPlaying = true; requestWakeLock();
     mark(0);
     if (playerReady && player) {
       const data = player.getVideoData && player.getVideoData();
       if (data && data.video_id === tracks[0].videoId) player.playVideo();
       else player.loadVideoById(tracks[0].videoId);
     } else { pendingPlay = 0; }
+  });
+  document.getElementById('youtubeRadioPause').addEventListener('click',()=>{
+    desiredPlaying = false;
+    if (playerReady && player) player.pauseVideo();
+    releaseWakeLock();
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+  });
+  document.getElementById('youtubeRadioFullscreen').addEventListener('click',()=>{
+    const frame = mount.querySelector('iframe');
+    if (frame && frame.requestFullscreen) frame.requestFullscreen().catch(()=>{});
+    else if (frame && frame.webkitEnterFullscreen) frame.webkitEnterFullscreen();
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if (document.visibilityState === 'visible' && desiredPlaying) {
+      requestWakeLock();
+      // Après un appel ou un retour sur la page, tenter de reprendre.
+      // iOS peut exiger un nouvel appui : dans ce cas le bouton jaune relance.
+      if (playerReady && player && player.getPlayerState && player.getPlayerState() !== YT.PlayerState.PLAYING) {
+        try { player.playVideo(); } catch (_) {}
+      }
+    }
   });
   document.getElementById('youtubeRadioNext').addEventListener('click',()=>loadTrack((current+1)%tracks.length));
   document.getElementById('youtubeRadioPrev').addEventListener('click',()=>loadTrack((current-1+tracks.length)%tracks.length));
@@ -46,7 +97,10 @@
         },
         onStateChange: e => {
           if (e.data === YT.PlayerState.ENDED) loadTrack((current+1)%tracks.length);
+          if (e.data === YT.PlayerState.PAUSED && !desiredPlaying) releaseWakeLock();
           if (e.data === YT.PlayerState.PLAYING) {
+            desiredPlaying = true; requestWakeLock();
+            if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
             const id = player.getVideoData && player.getVideoData().video_id;
             const i = tracks.findIndex(t=>t.videoId===id);
             if (i >= 0 && i !== current) mark(i);
