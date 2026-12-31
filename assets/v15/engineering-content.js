@@ -47,7 +47,7 @@
   function displayed(){return catalog.items.filter(i=>i.public&&i.status!=='Retiré').sort((a,b)=>a.order-b.order);}
   function link(label,path,className){const a=el('a',label,className);a.href=new URL(path,base).href;return a;}
   function demoActionLabel(item){
-    const labels={'gousto-cuisto':'Ouvrir Gousto Cuisto','les-jardins-des-lumelys':'Jouer sur Roblox','varelia':'Explorer VARÉLIA','petanque-des-legendes':'Jouer à la pétanque','render-nexus':'Ouvrir Render Nexus'};
+    const labels={'gousto-cuisto':'Ouvrir Gousto Cuisto','les-jardins-des-lumelys':'Jouer sur Roblox','varelia-combat-legendes':'Jouer au combat','petanque-des-legendes':'Jouer à la pétanque','render-nexus':'Ouvrir Render Nexus'};
     if(labels[item.slug])return labels[item.slug];
     if(item.cta.kind==='demo')return 'Essayer '+item.name+' gratuitement';
     if(item.cta.kind==='play')return 'Jouer maintenant';
@@ -55,7 +55,7 @@
     return 'Voir la présentation';
   }
   function demoStatusLabel(item){
-    const labels={'gousto-cuisto':'Disponible en ligne','les-jardins-des-lumelys':'Bêta publique Roblox · 16+','varelia':'Légendes du Var · en ligne','petanque-des-legendes':'Jeu en ligne · hub VARÉLIA','render-nexus':'Disponible — utilisable en ligne'};
+    const labels={'gousto-cuisto':'Disponible en ligne','les-jardins-des-lumelys':'Bêta publique Roblox · 16+','varelia-combat-legendes':'Combat en ligne · 16 héros','petanque-des-legendes':'Jeu en ligne · accès direct','render-nexus':'Disponible — utilisable en ligne'};
     if(labels[item.slug])return labels[item.slug];
     if(item.cta.kind==='demo')return 'Essais gratuits Découverte';
     return item.status||'Accès en ligne';
@@ -81,7 +81,7 @@
       const refonteImages={'office':'office','studio-os':'studio-os','render-nexus':'render-nexus','audio-forensics-lab':'audio-forensics','brenda':'brenda','les-jardins-des-lumelys':'lumelys','studio-ia':'studio-ia','roblox-game-factory':'roblox-factory','gousto-cuisto':'gousto-cuisto'};
       if(refonteImages[item.slug]){const preview=el('div',undefined,'proj-img proj-img-'+refonteImages[item.slug]);preview.setAttribute('role','img');preview.setAttribute('aria-label','Logo 3D '+item.name);row.append(preview);}
       else{const image=item.images.find(image=>urlSafe(image.src));if(image){const preview=el('img',undefined,item.slug.startsWith('agent-')?'':'project-preview');preview.src=new URL(image.src,base).href;preview.alt=image.alt;preview.loading='lazy';preview.decoding='async';if(item.slug.startsWith('agent-')){const frame=el('div',undefined,'agent-img');frame.append(preview);row.append(frame);}else{row.classList.add('has-screenshot');row.append(preview);}}}
-      const displayStatus=item.cta.kind==='demo'?'Disponible en démo bêta':item.slug==='les-jardins-des-lumelys'?'Bêta publique Roblox':item.slug==='gousto-cuisto'?'Disponible en ligne':item.slug==='varelia'?'Légendes du Var · en ligne':item.slug==='petanque-des-legendes'?'Jeu en ligne · hub VARÉLIA':item.slug==='render-nexus'?'Disponible — utilisable en ligne':item.status==='En développement'?'Bientôt disponible':item.status;const statusClass=displayStatus==='Bientôt disponible'?'project-status status-soon':(item.cta.verified?'project-status status-demo':'project-status');
+      const displayStatus=item.cta.kind==='demo'?'Disponible en démo bêta':item.slug==='les-jardins-des-lumelys'?'Bêta publique Roblox':item.slug==='gousto-cuisto'?'Disponible en ligne':item.slug==='varelia-combat-legendes'?'Combat en ligne · 16 héros':item.slug==='petanque-des-legendes'?'Jeu en ligne · accès direct':item.slug==='render-nexus'?'Disponible — utilisable en ligne':item.status==='En développement'?'Bientôt disponible':item.status;const statusClass=displayStatus==='Bientôt disponible'?'project-status status-soon':(item.cta.verified?'project-status status-demo':'project-status');
       row.append(el('div',categories[item.category]||item.category,'project-category'),content,el('span',displayStatus||'Informations à venir',statusClass),actions);list.append(row);
     }
     $('#catalog-search')?.dispatchEvent(new Event('input'));
