@@ -7,22 +7,60 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   mount.innerHTML = `
     <div class="youtubeRadio__head"><div><p class="v12-eyebrow">Radio MPBP440 · YouTube</p><h3>64 titres en entier</h3><p>Appuie sur « Écouter la playlist » ou choisis un titre. Lecture entière sans compte, publicités YouTube possibles.</p></div></div>
-    <div class="youtubeRadio__frame"><p class="youtubeRadio__placeholder">Appuie sur « Écouter la playlist » pour lancer le premier titre.</p></div>
+    <div class="youtubeRadio__frame"><div id="youtubeRadioPlayer"></div></div>
     <div class="youtubeRadio__controls"><button type="button" id="youtubeRadioPlay" class="youtubeRadio__play">▶ Écouter la playlist</button><button type="button" id="youtubeRadioPrev">Titre précédent</button><button type="button" id="youtubeRadioNext">Titre suivant</button></div>
-    <p id="youtubeRadioNow" aria-live="polite">Prêt — aucun titre lancé.</p>
+    <p id="youtubeRadioNow" aria-live="polite">Prêt — 1. ${esc(tracks[0].title)} — ${esc(tracks[0].artist)}</p>
     <ol class="youtubeRadio__list">${tracks.map((t,i)=>`<li><button type="button" data-i="${i}"><span>${i+1}. ${esc(t.title)}</span><small>${esc(t.artist)} · ${esc(t.duration)}</small></button></li>`).join('')}</ol>`;
-  let current = 0;
-  const frame = mount.querySelector('.youtubeRadio__frame');
+  let current = 0, player = null, playerReady = false, pendingPlay = null;
   const mark = i => { current=i; mount.querySelectorAll('.youtubeRadio__list button').forEach((b,j)=>b.classList.toggle('on',j===i)); if(tracks[i]) document.getElementById('youtubeRadioNow').textContent = `Lecture : ${i+1}. ${tracks[i].title} — ${tracks[i].artist}`; };
-  // Création directe de l'iframe dans le geste du clic : indispensable sur iPhone,
-  // où attendre l'API YouTube faisait ignorer le premier appui.
-  const start = i => {
-    const queue = tracks.slice(i+1).concat(tracks.slice(0,i)).map(t=>t.videoId).join(',');
-    frame.innerHTML = `<iframe title="Radio MPBP440 — ${esc(tracks[i].title)}" src="https://www.youtube-nocookie.com/embed/${tracks[i].videoId}?autoplay=1&playsinline=1&rel=0&playlist=${queue}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  mark(0);
+  // Lecteur YouTube API préchargé avec le titre 1 en attente (cue) :
+  // le clic sur le bouton jaune appelle playVideo() dans le geste de
+  // l'utilisateur, ce qui lance réellement la lecture sur iPhone.
+  // L'ancien iframe créé au clic avec playlist= affichait le titre 2
+  // sans démarrer.
+  const loadTrack = i => {
     mark(i);
+    if (playerReady && player) { player.loadVideoById(tracks[i].videoId); }
+    else { pendingPlay = i; }
   };
-  document.getElementById('youtubeRadioPlay').addEventListener('click',()=>start(0));
-  document.getElementById('youtubeRadioNext').addEventListener('click',()=>start((current+1)%tracks.length));
-  document.getElementById('youtubeRadioPrev').addEventListener('click',()=>start((current-1+tracks.length)%tracks.length));
-  mount.querySelectorAll('.youtubeRadio__list button').forEach(b=>b.addEventListener('click',()=>{start(+b.dataset.i); mount.scrollIntoView({behavior:'smooth',block:'start'});}));
+  document.getElementById('youtubeRadioPlay').addEventListener('click',()=>{
+    mark(0);
+    if (playerReady && player) {
+      const data = player.getVideoData && player.getVideoData();
+      if (data && data.video_id === tracks[0].videoId) player.playVideo();
+      else player.loadVideoById(tracks[0].videoId);
+    } else { pendingPlay = 0; }
+  });
+  document.getElementById('youtubeRadioNext').addEventListener('click',()=>loadTrack((current+1)%tracks.length));
+  document.getElementById('youtubeRadioPrev').addEventListener('click',()=>loadTrack((current-1+tracks.length)%tracks.length));
+  mount.querySelectorAll('.youtubeRadio__list button').forEach(b=>b.addEventListener('click',()=>{loadTrack(+b.dataset.i); mount.scrollIntoView({behavior:'smooth',block:'start'});}));
+  const initPlayer = () => {
+    player = new YT.Player('youtubeRadioPlayer', {
+      videoId: tracks[0].videoId,
+      playerVars: { playsinline: 1, rel: 0 },
+      events: {
+        onReady: () => {
+          playerReady = true;
+          if (pendingPlay !== null) { const i = pendingPlay; pendingPlay = null; mark(i); player.loadVideoById(tracks[i].videoId); }
+        },
+        onStateChange: e => {
+          if (e.data === YT.PlayerState.ENDED) loadTrack((current+1)%tracks.length);
+          if (e.data === YT.PlayerState.PLAYING) {
+            const id = player.getVideoData && player.getVideoData().video_id;
+            const i = tracks.findIndex(t=>t.videoId===id);
+            if (i >= 0 && i !== current) mark(i);
+          }
+        }
+      }
+    });
+  };
+  if (window.YT && window.YT.Player) initPlayer();
+  else {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (prev) prev(); initPlayer(); };
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+  }
 })();
