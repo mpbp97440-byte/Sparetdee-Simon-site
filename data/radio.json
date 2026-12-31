@@ -1,6 +1,7 @@
 {
-  "title": "Radio MPBP440",
-  "spotify_playlist": "https://open.spotify.com/playlist/5e9OUZTwsGnWjBREAAVKUv",
-  "embed": "https://open.spotify.com/embed/playlist/5e9OUZTwsGnWjBREAAVKUv?utm_source=generator&si=ae208029ab394525",
-  "description": "Playlist officielle du label M.P.B.P 440."
+  "title": "Radio MPBP440 — YouTube",
+  "description": "64 titres en entier via le lecteur YouTube officiel.",
+  "provider": "youtube",
+  "player": "/assets/js/youtube-radio.js",
+  "trackCount": 64
 }

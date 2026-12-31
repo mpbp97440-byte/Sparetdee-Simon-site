@@ -34,51 +34,8 @@
       "deezer": "https://link.deezer.com/s/351DiofztoXAfDAAVSqVv"
     }
   },
-  "upcoming": [
-    {
-      "id": "fake-noel-remix",
-      "title": "Fake Noël Remix",
-      "artist": "Sparetdee Simon feat. Makéda Muse",
-      "artists": [
-        "Sparetdee Simon",
-        "Makéda Muse"
-      ],
-      "date": "2026-12-28",
-      "status": "Disponible",
-      "label": "Disponible maintenant",
-      "type": "Single",
-      "cover": "assets/covers/fake-noel-remix.svg",
-      "description": "Le nouveau duo de Sparetdee Simon et Makéda Muse : deux réalités, l’une dorée, l’autre sombre. Disponible maintenant sur Spotify, Apple Music, Deezer, YouTube Music, Amazon Music et Qobuz. Le clip officiel en animation 3D est visible sur MPBP TV et YouTube. © M.P.B.P 440 Corp.2026",
-      "links": {
-        "spotify": "https://open.spotify.com/album/6o5cHn13W2ayIy74PzUDef?si=ZdxWoWzVRE65jc7OpKphyw&utm_source=copy-link",
-        "apple": "https://music.apple.com/fr/album/fake-no%C3%ABl-remix-remix-single/6845549159",
-        "youtube": "https://music.youtube.com/playlist?list=OLAK5uy_lj688X9Ao7hRLolbw4pZDZuLSrx46TEL8&si=AVmLBldDLcNWxEXB&drli=1",
-        "deezer": "https://link.deezer.com/s/35mv6EQbFREALq2xCl6Sf"
-      }
-    }
-  ],
+  "upcoming": [],
   "tracks": [
-    {
-      "id": "fake-noel-remix",
-      "title": "Fake Noël Remix",
-      "artist": "Sparetdee Simon feat. Makéda Muse",
-      "artists": [
-        "Sparetdee Simon",
-        "Makéda Muse"
-      ],
-      "date": "2026-12-28",
-      "status": "Disponible",
-      "label": "Disponible maintenant",
-      "type": "Single",
-      "cover": "assets/covers/fake-noel-remix.svg",
-      "description": "Le nouveau duo de Sparetdee Simon et Makéda Muse : deux réalités, l’une dorée, l’autre sombre. Disponible maintenant sur Spotify, Apple Music, Deezer, YouTube Music, Amazon Music et Qobuz. Le clip officiel en animation 3D est visible sur MPBP TV et YouTube. © M.P.B.P 440 Corp.2026",
-      "links": {
-        "spotify": "https://open.spotify.com/album/6o5cHn13W2ayIy74PzUDef?si=ZdxWoWzVRE65jc7OpKphyw&utm_source=copy-link",
-        "apple": "https://music.apple.com/fr/album/fake-no%C3%ABl-remix-remix-single/6845549159",
-        "youtube": "https://music.youtube.com/playlist?list=OLAK5uy_lj688X9Ao7hRLolbw4pZDZuLSrx46TEL8&si=AVmLBldDLcNWxEXB&drli=1",
-        "deezer": "https://link.deezer.com/s/35mv6EQbFREALq2xCl6Sf"
-      }
-    },
     {
       "id": "prince-des-etoiles-remix",
       "title": "Prince des étoiles Remix",
@@ -1658,9 +1615,10 @@
     "status": "Sortie du moment"
   },
   "radio": {
-    "title": "Playlist MPBP440 sur Spotify",
-    "description": "Écoute la sélection officielle directement depuis le site.",
-    "spotify": "https://open.spotify.com/playlist/5e9OUZTwsGnWjBREAAVKUv",
-    "embed": "https://open.spotify.com/embed/playlist/5e9OUZTwsGnWjBREAAVKUv?utm_source=generator"
+    "title": "Radio MPBP440 — YouTube",
+    "description": "64 titres en entier via le lecteur YouTube officiel.",
+    "provider": "youtube",
+    "player": "/assets/js/youtube-radio.js",
+    "trackCount": 64
   }
 }

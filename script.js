@@ -1585,7 +1585,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 })();
 
 // V6.4.8 — sorties/radio/nav public fixes
-document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll('a[href*="admin-pro"],a[href*="admin-440-mpbp-corp"],[href*="admin-pro"],[href*="admin-440-mpbp-corp"]').forEach(el=>el.remove());const navMap=[["morceaux","/music/index.html#morceaux"],["recherche","/music/index.html#morceaux"],["mpbp tv","/mpbp-tv/index.html"],["actus","#actus"],["actualites","#actus"],["actualités","#actus"],["a venir","#avenir"],["à venir","#avenir"],["evenements","#events"],["événements","#events"]];document.querySelectorAll(".topbar nav a,#mainNav a").forEach(a=>{const t=(a.textContent||"").trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");navMap.forEach(([k,u])=>{if(t===k.normalize("NFD").replace(/[\\u0300-\\u036f]/g,""))a.href=u;});});const radio=document.querySelector("#radio");if(radio&&!radio.querySelector("iframe")){radio.insertAdjacentHTML("beforeend",`<div class="spotifyRadioBox panel"><h3>Playlist MPBP440 sur Spotify</h3><p>Écoute la sélection officielle directement depuis le site.</p><iframe style="border-radius:18px" src="https://open.spotify.com/embed/artist/1893053126?utm_source=generator" width="100%" height="352" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>`);}});
+document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll('a[href*="admin-pro"],a[href*="admin-440-mpbp-corp"],[href*="admin-pro"],[href*="admin-440-mpbp-corp"]').forEach(el=>el.remove());const navMap=[["morceaux","/music/index.html#morceaux"],["recherche","/music/index.html#morceaux"],["mpbp tv","/mpbp-tv/index.html"],["actus","#actus"],["actualites","#actus"],["actualités","#actus"],["a venir","#avenir"],["à venir","#avenir"],["evenements","#events"],["événements","#events"]];document.querySelectorAll(".topbar nav a,#mainNav a").forEach(a=>{const t=(a.textContent||"").trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");navMap.forEach(([k,u])=>{if(t===k.normalize("NFD").replace(/[\\u0300-\\u036f]/g,""))a.href=u;});});});
 
 
 
@@ -1605,28 +1605,6 @@ document.addEventListener("DOMContentLoaded", async ()=>{
         }
       }catch(e){}
       return mainRadio;
-    }
-
-    // Corrige la radio : pas de iframe cassée si l'embed Spotify n'est pas valide.
-    const radio = document.querySelector("#radio");
-    if(radio){
-      const oldBox = radio.querySelector(".spotifyRadioBox");
-      const radioData = await getRadioData();
-      const embed = radioData.embed;
-      const spotify = radioData.spotify || radioData.spotify_playlist;
-      if(oldBox){
-        const frame = oldBox.querySelector("iframe");
-        const validEmbed = /^https:\/\/open\.spotify\.com\/embed\//.test(safeText(embed));
-        if(validEmbed && frame){
-          frame.src = embed;
-        }else{
-          oldBox.innerHTML = `<div class="spotifyRadioFallback">
-            <h3>Playlist MPBP440 sur Spotify</h3>
-            <p>Le lecteur intégré n'est pas disponible ici. Ouvre la playlist officielle directement sur Spotify.</p>
-            <a href="${spotify || 'https://open.spotify.com/search/MPBP440'}" target="_blank" rel="noopener">Ouvrir sur Spotify</a>
-          </div>`;
-        }
-      }
     }
 
     // Ajoute les boutons manquants sur Rêves et Le Système si l'ancien rendu n'en affiche que deux.
@@ -1731,12 +1709,3 @@ function setupV94MobileMenu(){
 
 document.addEventListener("DOMContentLoaded", setupV94MobileMenu);
 
-// V12 final — source Spotify officielle unique et lecteur playlist valide.
-document.addEventListener("DOMContentLoaded", () => {
-  const radio = document.querySelector("#radio");
-  if (!radio) return;
-  const playlistUrl = "https://open.spotify.com/playlist/5e9OUZTwsGnWjBREAAVKUv";
-  const embedUrl = "https://open.spotify.com/embed/playlist/5e9OUZTwsGnWjBREAAVKUv?utm_source=generator";
-  radio.querySelectorAll(".spotifyRadioBox").forEach(box => box.remove());
-  radio.insertAdjacentHTML("beforeend", `<section class="spotifyRadioBox panel" aria-label="Playlist Spotify MPBP440"><h3>Playlist MPBP440 sur Spotify</h3><p>Écoutez la sélection officielle du label directement depuis Spotify.</p><iframe title="Playlist Spotify officielle MPBP440" src="${embedUrl}" width="100%" height="352" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><p class="spotifyRadioBox__actions"><a href="${playlistUrl}" target="_blank" rel="noopener noreferrer">Ouvrir la playlist Spotify</a></p></section>`);
-});

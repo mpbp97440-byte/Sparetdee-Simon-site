@@ -5,7 +5,7 @@
   .v12-clips-grid { grid-template-columns: repeat(2,1fr); }
   .v12-clip img, .v12-clip:first-child img { height: 300px; }
   .v12-radio { grid-template-columns: 1fr 1fr; }
-  .v12-radio .spotifyRadioBox { grid-column: 1/-1; }
+  .v12-radio 
   .v14-hero-portrait img { height: 125px; }
   .v12-home-hero__logo { width: 270px; height: 270px; }
   #roots-live-25-07-2026 { grid-template-columns: 70px 1.2fr 1fr; gap: 20px; }
@@ -107,7 +107,7 @@
   .v12-gallery-item:nth-child(2) { padding-top: 0; }
   .v12-event { grid-template-columns: 1fr; gap: 22px; }
   .v12-radio { grid-template-columns: 1fr; padding: 24px 18px; gap: 26px; }
-  .v12-radio .spotifyRadioBox { grid-column: 1; padding: 12px; }
+  .v12-radio 
   .v12-radio__platforms { padding-left: 0; border: 0; }
   .v12-radio h2 { font-size: 29px; }
   .v12-radio { gap: 16px; }

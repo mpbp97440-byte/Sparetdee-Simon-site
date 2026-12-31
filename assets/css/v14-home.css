@@ -119,11 +119,11 @@
 .v12-radio__identity p { font-size: 13px; }
 .v12-radio__platforms { border-left: 1px solid #62c9ca4d; padding-left: 26px; }
 .v12-radio .v12-platforms { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 18px; }
-.v12-radio > .spotifyRadioBox { margin: 0; padding: 18px; background: #08212c8a; border-radius: 8px; }
-.spotifyRadioBox h3 { font-size: 13px; letter-spacing: -.02em; }
-.spotifyRadioBox > p:not(.spotifyRadioBox__actions) { display: none; }
-.spotifyRadioBox iframe { width: 100%; height: 352px; display: block; border: 0; border-radius: 6px; }
-.spotifyRadioBox__actions { margin: 12px 0 0; font-size: 11px; color: var(--v14-gold); }
+.v12-radio > 
+
+
+
+
 .v12-radio__wave { display: flex; align-items: center; gap: 5px; height: 40px; margin-top: 20px; }
 .v12-radio__wave i { width: 4px; height: 20px; background: var(--v14-cyan); animation: v14-wave 1.9s ease-in-out infinite alternate; }
 .v12-radio__wave i:nth-child(2n) { height: 36px; animation-delay: -.9s; background: var(--v14-gold); }
